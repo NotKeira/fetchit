@@ -80,7 +80,37 @@ sudo make install
 ## Usage
 
 ```bash
-fetchit
+fetchit --help
+fetchit --version
+fetchit --config
+fetchit config --read
+fetchit --pods
+fetchit --cache
+fetchit --cached
+fetchit --config ./fetchit.conf
+```
+
+Running `fetchit` displays live information. Use `--cache` to replace the saved
+report and `--cached` to replay it, including the values and layout at capture
+time. The snapshot is stored in `.fetchit-cache` in your home directory.
+
+Use `fetchit --config` to edit your settings. FetchIt tries Vim first, then Nano,
+and creates a starter file on the first edit. Use `fetchit config --read` to print
+the file (or the defaults before the first edit), `config --check` to validate it
+and `config --path` to print its location. Use `cache --path` to locate the saved
+report or `cache --read` to display it.
+
+FetchIt reads `.fetchitrc` in your home directory by default. Use `--config`
+to select another file. Windows uses the user profile directory for both files.
+Set any of `system`, `cpu`, `gpu`, `memory` or `storage` to `false` to hide that
+section. All five are enabled by default. Linux hides kubelet pod mounts by
+default. Set `pods=true` or pass `--pods` to show their count in one row. Use
+`--pod-mounts` for individual paths and filesystem usage.
+
+```ini
+# ~/.fetchitrc
+gpu=false
+pods=true
 ```
 
 ![example](assets/demo.png)

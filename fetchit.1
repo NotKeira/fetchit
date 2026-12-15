@@ -1,12 +1,50 @@
-.TH FETCHIT 1 "April 2025" "fetchit 1.2.0" "User Commands"
+.TH FETCHIT 1 "December 2026" "fetchit 1.4.0" "User Commands"
 .SH NAME
 fetchit \- system information display tool
 .SH SYNOPSIS
 .B fetchit
+[options]
 .SH DESCRIPTION
 A fast and lightweight command-line system information tool written in C.
 Displays essential system details including hardware specifications,
 operating system information, and performance metrics.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show usage.
+.TP
+.BR \-c ", " \-\-cache
+Display a live report and save it to ~/.fetchit-cache.
+.TP
+.BR \-r ", " \-\-cached
+Display the saved report.
+.TP
+.BR \-f ", " "\-\-config FILE"
+Use FILE in place of ~/.fetchitrc.
+.TP
+.BR \-p ", " \-\-pods
+Show the Linux kubelet pod mount count in one row.
+.TP
+.B \-\-pod\-mounts
+List individual kubelet mount paths and filesystem usage.
+.TP
+.BR \-V ", " \-\-version
+Print the build version.
+.TP
+.B \-\-config
+Edit the user configuration with Vim, falling back to Nano.
+The first edit creates a starter file.
+.TP
+.B config [\-\-edit|\-\-read|\-\-check|\-\-path]
+Edit, print or validate the configuration, or print its path.
+Reading a missing configuration prints the defaults.
+.TP
+.B cache \-\-read|\-\-path
+Display the saved report or print its path.
+.SH CONFIGURATION
+Use one key=true or key=false setting per line.
+The system, cpu, gpu, memory and storage sections are enabled by default.
+The pods setting defaults to false. Lines starting with # are comments.
 .SH AUTHOR
 Written by Keira Hopkins.
 .SH REPORTING BUGS
