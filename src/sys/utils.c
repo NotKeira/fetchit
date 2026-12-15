@@ -43,21 +43,9 @@ void prepare() {
 }
 #endif
 
-/**
- * print_title - Display application title
- * @title: Title text to display
- *
- * Prints the application title with cyan colouring. Allocates memory
- * for the coloured string, which is freed after printing.
- */
 void print_title(const char *title)
 {
-    char *coloured_title = colour_string(CYAN, title);
-    if (coloured_title != NULL)
-    {
-        printf("\n%s\n", coloured_title);
-        free(coloured_title);
-    }
+    printf("\n%s%s%s\n", CYAN, title, RESET);
 }
 
 /**
@@ -94,15 +82,10 @@ char *colour_string(const char *colour, const char *text)
  */
 void format_string(const char *key, const char *value, const char *colour)
 {
-    char *coloured_key = colour_string(colour, key);
-    char *bold_key = colour_string(BOLD, coloured_key);
-    free(coloured_key);
+    size_t width = strlen(BOLD) + strlen(colour) + strlen(key) + 2 * strlen(RESET);
+    int padding = width < 35 ? (int)(35 - width) : 0;
 
-    if (bold_key != NULL)
-    {
-        printf("%-35s %s\n", bold_key, value);
-        free(bold_key);
-    }
+    printf("%s%s%s%s%s%*s %s\n", BOLD, colour, key, RESET, RESET, padding, "", value);
 }
 
 /**
