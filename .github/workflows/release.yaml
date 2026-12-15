@@ -42,6 +42,17 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+      - name: Use a fixed Debian 11 package snapshot
+        if: matrix.os == 'debian-11'
+        run: |
+          cat > /etc/apt/fetchit-bullseye.list <<'EOF'
+          deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260831T000000Z/ bullseye main
+          deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260831T000000Z/ bullseye-security main
+          EOF
+          cat > /etc/apt/apt.conf.d/99fetchit-bullseye <<'EOF'
+          Dir::Etc::sourcelist "/etc/apt/fetchit-bullseye.list";
+          Dir::Etc::sourceparts "-";
+          EOF
       - name: Install dependencies
         run: |
           apt-get update
