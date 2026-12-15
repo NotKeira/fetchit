@@ -18,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <glob.h>
-#include <unistd.h>
 #endif
 
 /**
@@ -27,10 +26,7 @@
  * On Windows, it attempts to identify the GPU driver by creating a DXGI factory
  * and retrieving its first adapter's description.
  *
- * On Linux, it attempts to identify the GPU driver by reading DRM card device
- * information from sysfs. Uses glob for efficient pattern-based
- * device discovery, falling back to direct path access if needed.
- * Only processes the first detected GPU card.
+ * On Linux, it reads the first available DRM driver from sysfs.
  *
  * The function populates g_system_info.gpu.model with the driver
  * name if found, otherwise leaves it empty.
@@ -56,78 +52,34 @@ void collect_gpu_info(void)
         factory->lpVtbl->Release(factory);
     }
 #else
-    glob_t glob_result;
+    glob_t cards = {0};
 
-    /* Primary method: use glob pattern matching for fast discovery */
-    if (glob("/sys/class/drm/card*/device/uevent", GLOB_NOSORT, NULL, &glob_result) == 0)
+    if (glob("/sys/class/drm/card[0-9]*/device/uevent", GLOB_NOSORT, NULL, &cards) == 0)
     {
-        /* Process first GPU only for performance */
-        if (glob_result.gl_pathc > 0)
+        for (size_t i = 0; i < cards.gl_pathc; i++)
         {
-            FILE *fp = fopen(glob_result.gl_pathv[0], "r");
-            if (fp)
+            FILE *fp = fopen(cards.gl_pathv[i], "r");
+            if (!fp)
+                continue;
+
+            char line[256];
+            while (fgets(line, sizeof(line), fp))
             {
-                char line[256];
-                while (fgets(line, sizeof(line), fp))
+                if (strncmp(line, "DRIVER=", 7) == 0)
                 {
-                    if (strncmp(line, "DRIVER=", 7) == 0)
-                    {
-                        char *driver = line + 7;
-
-                        /* Remove trailing newline */
-                        size_t len = strlen(driver);
-                        if (len > 0 && driver[len - 1] == '\n')
-                            driver[len - 1] = '\0';
-
-                        snprintf(g_system_info.gpu.model, sizeof(g_system_info.gpu.model),
-                                 "GPU Driver: %s", driver);
-                        break;
-                    }
-                }
-                fclose(fp);
-            }
-        }
-        globfree(&glob_result);
-    }
-
-    /* Fallback: attempt direct path access to common card devices */
-    if (g_system_info.gpu.model[0] == '\0')
-    {
-        const char *gpu_paths[] = {
-            "/sys/class/drm/card0/device/uevent",
-            "/sys/class/drm/card1/device/uevent",
-            NULL};
-
-        for (int i = 0; gpu_paths[i] != NULL; i++)
-        {
-            if (access(gpu_paths[i], R_OK) == 0)
-            {
-                FILE *fp = fopen(gpu_paths[i], "r");
-                if (fp)
-                {
-                    char line[256];
-                    while (fgets(line, sizeof(line), fp))
-                    {
-                        if (strncmp(line, "DRIVER=", 7) == 0)
-                        {
-                            char *driver = line + 7;
-
-                            /* Remove trailing newline */
-                            size_t len = strlen(driver);
-                            if (len > 0 && driver[len - 1] == '\n')
-                                driver[len - 1] = '\0';
-
-                            snprintf(g_system_info.gpu.model, sizeof(g_system_info.gpu.model),
-                                     "GPU Driver: %s", driver);
-                            fclose(fp);
-                            return;
-                        }
-                    }
-                    fclose(fp);
+                    char *driver = line + 7;
+                    driver[strcspn(driver, "\n")] = '\0';
+                    snprintf(g_system_info.gpu.model, sizeof(g_system_info.gpu.model),
+                             "GPU Driver: %s", driver);
+                    break;
                 }
             }
+            fclose(fp);
+            if (g_system_info.gpu.model[0])
+                break;
         }
     }
+    globfree(&cards);
 #endif
 }
 
