@@ -46,6 +46,11 @@ static int filesystem_count = 0;
  */
 static int is_important_filesystem(const char *mount_point, const char *fstype)
 {
+    static const char pods[] = "/var/lib/kubelet/pods";
+    if (strncmp(mount_point, pods, sizeof(pods) - 1) == 0 &&
+        (mount_point[sizeof(pods) - 1] == '/' || mount_point[sizeof(pods) - 1] == '\0'))
+        return 0;
+
     /* Always include root filesystem */
     if (strcmp(mount_point, "/") == 0)
         return 1;
@@ -213,29 +218,15 @@ void storage_info(void)
         double usage_percent = (fs->used_gb / fs->total_gb) * 100.0;
 
         char storage_info[512];
-        char key[64];
+        char key[sizeof(fs->mount_point) + sizeof("Storage ()")];
+        snprintf(key, sizeof(key), "Storage (%s)", fs->mount_point);
 
-#ifndef _WIN32
-        /* Format key based on mount point significance */
-        if (strcmp(fs->mount_point, "/") == 0)
-        {
-            snprintf(key, sizeof(key), "Storage (/)");
-        }
-        else if (strcmp(fs->mount_point, "/home") == 0)
-        {
-            snprintf(key, sizeof(key), "Storage (/home)");
-        }
-        else
-        {
-#endif
-            snprintf(key, sizeof(key), "Storage (%s)", fs->mount_point);
-#ifndef _WIN32
-        }
-#endif
-
+        int small_volume = fs->total_gb < 1.0;
+        double scale = small_volume ? 1024.0 : 1.0;
+        const char *unit = small_volume ? "MiB" : "GiB";
         snprintf(storage_info, sizeof(storage_info),
-                 "%.1f GiB / %.1f GiB (%.1f%% used)",
-                 fs->used_gb, fs->total_gb, usage_percent);
+                 "%.1f %s / %.1f %s (%.1f%% used)",
+                 fs->used_gb * scale, unit, fs->total_gb * scale, unit, usage_percent);
 
         format_row(key, storage_info);
     }
