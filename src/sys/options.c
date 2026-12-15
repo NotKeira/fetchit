@@ -1,5 +1,6 @@
 #include "options.h"
 #include "version.h"
+#include "storage.h"
 #ifdef _WIN32
 #include <process.h>
 #else
@@ -194,7 +195,8 @@ int parse_options(int argc, char **argv, options_t *o)
                  "  -c, --cache        Save and display a fresh snapshot\n"
                  "  -r, --cached       Display the last saved snapshot\n"
                  "  -f, --config FILE  Read settings from FILE (default: ~/.fetchitrc)\n"
-                 "  -p, --pods         Include Linux kubelet pod mounts\n"
+                 "  -p, --pods         Summarise Linux kubelet pod mounts\n"
+                 "      --pod-mounts   List individual kubelet storage mounts\n"
                  "  config [--edit|--read|--check|--path]\n"
                  "  cache --read|--path");
             return 0;
@@ -203,7 +205,9 @@ int parse_options(int argc, char **argv, options_t *o)
         else if (!strcmp(arg, "-r") || !strcmp(arg, "--cached"))
             o->replay = 1;
         else if (!strcmp(arg, "-p") || !strcmp(arg, "--pods"))
-            pods = 1;
+            pods = PODS_SUMMARY;
+        else if (!strcmp(arg, "--pod-mounts"))
+            pods = PODS_DETAIL;
         else if ((!strcmp(arg, "-f") || !strcmp(arg, "--config")) && i + 1 < argc)
             config = argv[++i];
         else {
@@ -220,6 +224,6 @@ int parse_options(int argc, char **argv, options_t *o)
         !read_config(config ? config : path, !config, o))
         return -1;
     if (pods)
-        o->pods = 1;
+        o->pods = pods;
     return 1;
 }

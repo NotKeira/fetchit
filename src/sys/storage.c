@@ -34,6 +34,14 @@ static filesystem_info_t filesystems[MAX_FILESYSTEMS];
 static int filesystem_count = 0;
 
 #ifndef _WIN32
+static int pod_mount_count;
+
+static int is_pod_mount(const char *path)
+{
+    static const char prefix[] = "/var/lib/kubelet/pods/";
+    return strncmp(path, prefix, sizeof(prefix) - 1) == 0;
+}
+
 /**
  * is_important_filesystem - Determine if filesystem should be displayed
  * @mount_point: Mount path of the filesystem
@@ -44,13 +52,8 @@ static int filesystem_count = 0;
  *
  * Return: 1 if filesystem is relevant, 0 otherwise
  */
-static int is_important_filesystem(const char *mount_point, const char *fstype, int include_pods)
+static int is_important_filesystem(const char *mount_point, const char *fstype)
 {
-    static const char pods[] = "/var/lib/kubelet/pods";
-    if (strncmp(mount_point, pods, sizeof(pods) - 1) == 0 &&
-        (mount_point[sizeof(pods) - 1] == '/' || mount_point[sizeof(pods) - 1] == '\0'))
-        return include_pods;
-
     /* Always include root filesystem */
     if (strcmp(mount_point, "/") == 0)
         return 1;
@@ -156,6 +159,7 @@ void collect_storage_info(int include_pods)
         }
     } while (++filesystem_count < MAX_FILESYSTEMS && FindNextVolumeA(volume, raw_volume_name, MAX_PATH) == TRUE);
 #else
+    pod_mount_count = include_pods == PODS_SUMMARY ? 0 : -1;
     FILE *fp = fopen("/proc/mounts", "r");
     if (!fp)
         return;
@@ -165,10 +169,18 @@ void collect_storage_info(int include_pods)
     struct mntent *entry;
     while ((include_pods || filesystem_count < MAX_FILESYSTEMS) && (entry = getmntent(fp)))
     {
-        if (!is_important_filesystem(entry->mnt_dir, entry->mnt_type, include_pods))
+        if (is_pod_mount(entry->mnt_dir)) {
+            if (include_pods == PODS_SUMMARY)
+                pod_mount_count++;
+            if (include_pods != PODS_DETAIL)
+                continue;
+        } else if (!is_important_filesystem(entry->mnt_dir, entry->mnt_type))
         {
             continue;
         }
+
+        if (filesystem_count == MAX_FILESYSTEMS && include_pods != PODS_DETAIL)
+            continue;
 
         struct statvfs buf;
         if (statvfs(entry->mnt_dir, &buf) != 0)
@@ -235,4 +247,12 @@ void storage_info(void)
 
         format_row(key, storage_info);
     }
+#ifndef _WIN32
+    if (pod_mount_count >= 0) {
+        char summary[64];
+        snprintf(summary, sizeof(summary), "%d mount%s", pod_mount_count,
+                 pod_mount_count == 1 ? "" : "s");
+        format_row("Pod storage", summary);
+    }
+#endif
 }
