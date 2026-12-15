@@ -14,6 +14,7 @@ typedef struct
 {
     char model[256];
     int cores;
+    int threads;
     double freq_mhz;
 } cpu_data_t;
 

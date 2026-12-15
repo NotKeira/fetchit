@@ -10,6 +10,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -34,8 +35,39 @@ typedef struct _PROCESSOR_POWER_INFORMATION {
     ULONG CurrentIdleState;
 } PROCESSOR_POWER_INFORMATION, *PPROCESSOR_POWER_INFORMATION;
 #else
-#include <string.h>
 #include <unistd.h>
+#include <limits.h>
+#include <glob.h>
+
+static int count_online_cores(int threads)
+{
+    glob_t paths = {0};
+    int cores = 0;
+    int seen = 0;
+    if (glob("/sys/devices/system/cpu/cpu[0-9]*/topology/thread_siblings_list",
+             GLOB_NOSORT, NULL, &paths) == 0)
+    {
+        for (size_t i = 0; i < paths.gl_pathc; i++)
+        {
+            const char *path = paths.gl_pathv[i];
+            FILE *fp = fopen(path, "r");
+            if (!fp)
+                continue;
+
+            int first, cpu;
+            if (fscanf(fp, "%d", &first) == 1 &&
+                sscanf(path, "/sys/devices/system/cpu/cpu%d/", &cpu) == 1)
+            {
+                seen++;
+                if (cpu == first)
+                    cores++;
+            }
+            fclose(fp);
+        }
+    }
+    globfree(&paths);
+    return seen == threads ? cores : 0;
+}
 #endif
 
 /**
@@ -107,19 +139,14 @@ static double get_cpu_frequency(void)
  *
  * On Windows, it retrieves relevant CPU information from the registry and other win32 APIs.
  *
- * On Linux, it parses /proc/cpuinfo to extract the processor model name and
- * count logical cores.
- *
- * CPU frequency is retrieved separately via
- * get_cpu_frequency().
- *
- * And ultimately, the function populates the global system_info structure.
+ * On Linux, use the online processor count and read the model from /proc/cpuinfo.
  */
 void collect_cpu_info(void)
 {
     int cores = 0;
 
 #ifdef _WIN32
+    g_system_info.cpu.threads = (int)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
     DWORD cpu_model_buffer_size = 256;
 
     RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString", RRF_RT_REG_SZ, NULL, (PVOID)g_system_info.cpu.model, &cpu_model_buffer_size);
@@ -151,6 +178,11 @@ void collect_cpu_info(void)
         free(processor_info);
     }
 #else
+    long online = sysconf(_SC_NPROCESSORS_ONLN);
+    int has_count = online > 0 && online <= INT_MAX;
+    if (has_count)
+        g_system_info.cpu.threads = (int)online;
+
     FILE *fp = fopen("/proc/cpuinfo", "r");
     if (!fp)
         return;
@@ -175,16 +207,19 @@ void collect_cpu_info(void)
                 model[len - 1] = '\0';
 
             strncpy(g_system_info.cpu.model, model, sizeof(g_system_info.cpu.model) - 1);
+            if (has_count)
+                break;
             model_found = 1;
         }
         /* Count logical processors */
-        else if (strncmp(line, "processor\t:", 11) == 0)
+        else if (!has_count && strncmp(line, "processor\t:", 11) == 0)
         {
-            cores++;
+            g_system_info.cpu.threads++;
         }
     }
 
     fclose(fp);
+    cores = count_online_cores(g_system_info.cpu.threads);
 #endif
 
     g_system_info.cpu.cores = cores;
@@ -200,9 +235,18 @@ void collect_cpu_info(void)
 void cpu_info(void)
 {
     char cpu_info[512];
-    snprintf(cpu_info, sizeof(cpu_info), "%s (%d cores @ %.0f MHz)",
-             g_system_info.cpu.model,
-             g_system_info.cpu.cores,
+    char cores[32] = "";
+    char threads[32] = "";
+    if (g_system_info.cpu.cores > 0)
+        snprintf(cores, sizeof(cores), "%d core%s", g_system_info.cpu.cores,
+                 g_system_info.cpu.cores == 1 ? "" : "s");
+    if (g_system_info.cpu.threads > 0)
+        snprintf(threads, sizeof(threads), "%d thread%s", g_system_info.cpu.threads,
+                 g_system_info.cpu.threads == 1 ? "" : "s");
+
+    snprintf(cpu_info, sizeof(cpu_info), "%s (%s%s%s%s%.0f MHz)",
+             g_system_info.cpu.model, cores, cores[0] && threads[0] ? ", " : "",
+             threads, cores[0] || threads[0] ? " @ " : "",
              g_system_info.cpu.freq_mhz);
 
     format_row("CPU", cpu_info);
