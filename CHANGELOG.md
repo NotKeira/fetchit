@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-15
+
+### Fixed
+
+- Count installed RPM packages on Bazzite and other rpm-ostree systems. [#2](https://github.com/NotKeira/fetchit/issues/2)
+- Use a fixed package snapshot for Debian 11 release builds.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
