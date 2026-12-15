@@ -31,7 +31,10 @@ static void display(const options_t *o)
         format_row("Kernel", g_system_info.system.kernel);
         format_row("Architecture", g_system_info.system.arch);
         char packages[32];
-        snprintf(packages, sizeof(packages), "%d", g_system_info.system.package_count);
+        if (g_system_info.system.package_count < 0)
+            snprintf(packages, sizeof(packages), "Unavailable");
+        else
+            snprintf(packages, sizeof(packages), "%d", g_system_info.system.package_count);
         format_row("Packages", packages);
     }
     if (o->cpu) { collect_cpu_info(); cpu_info(); }

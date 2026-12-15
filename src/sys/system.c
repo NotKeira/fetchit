@@ -51,22 +51,29 @@ static DWORD count_registry_subkeys(HKEY base_key, LPCSTR subkey) {
 #include <sys/utsname.h>
 #include <unistd.h>
 #include <sys/stat.h>
+
+static int count_rpm_packages(void)
+{
+    FILE *query = popen("/usr/bin/rpm -qa --queryformat '1\\n'", "r");
+    if (!query)
+        return -1;
+
+    int count = 0;
+    char line[16];
+    while (fgets(line, sizeof(line), query)) {
+        if (strcmp(line, "1\n") != 0) {
+            count = -1;
+            break;
+        }
+        count++;
+    }
+    int failed = ferror(query);
+    if (pclose(query) != 0 || failed)
+        return -1;
+    return count;
+}
 #endif
 
-/**
- * count_packages_fast - Count installed Debian packages
- *
- * On Windows, it retrieves the amount of subkeys stored in the
- * SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall subkey within the
- * HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER base keys.
- *
- * On Linux, it parses /var/lib/dpkg/status to count installed packages. Uses
- * single-file parsing instead of directory scanning for improved
- * performance. Only counts packages with "install ok installed"
- * status.
- *
- * Return: Number of installed packages, or 0 on error
- */
 static int count_packages_fast(void) {
     int count = 0;
 
@@ -74,9 +81,12 @@ static int count_packages_fast(void) {
     count += (int)count_registry_subkeys(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall");
     count += (int)count_registry_subkeys(HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall");
 #else
+    if (access("/run/ostree-booted", F_OK) == 0)
+        return count_rpm_packages();
+
     FILE *fp = fopen("/var/lib/dpkg/status", "r");
     if (!fp)
-        return 0;
+        return access("/usr/bin/rpm", X_OK) == 0 ? count_rpm_packages() : -1;
 
     char line[256];
     int in_package = 0;
