@@ -10,6 +10,7 @@
 #include <string.h>
 #include "utils.h"
 #include "types.h"
+#include "version.h"
 #include "system.h"
 #include "memory.h"
 #include "cpu.h"
@@ -73,7 +74,7 @@ int main()
 {
     prepare();
 
-    print_title("==== FetchIt ====\n");
+    print_title("==== FetchIt v" FETCHIT_VERSION " ====\n");
 
     collect_all_info();
     print_all_info();

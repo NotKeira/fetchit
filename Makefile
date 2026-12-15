@@ -2,7 +2,6 @@ CC = gcc
 CFLAGS = -Iinclude -Wall -Wextra -O3 -march=native -flto -DNDEBUG
 SRC = $(wildcard src/sys/*.c) src/main.c
 OUT = fetchit
-VERSION = 1.3.1
 
 # Auto-detect install location based on permissions
 ifeq ($(shell id -u), 0)
@@ -15,7 +14,7 @@ DESTDIR =
 
 all: $(OUT)
 
-$(OUT): $(SRC)
+$(OUT): $(SRC) include/version.h include/types.h
 	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
 	strip $(OUT)
 
