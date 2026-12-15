@@ -44,12 +44,12 @@ static int filesystem_count = 0;
  *
  * Return: 1 if filesystem is relevant, 0 otherwise
  */
-static int is_important_filesystem(const char *mount_point, const char *fstype)
+static int is_important_filesystem(const char *mount_point, const char *fstype, int include_pods)
 {
     static const char pods[] = "/var/lib/kubelet/pods";
     if (strncmp(mount_point, pods, sizeof(pods) - 1) == 0 &&
         (mount_point[sizeof(pods) - 1] == '/' || mount_point[sizeof(pods) - 1] == '\0'))
-        return 0;
+        return include_pods;
 
     /* Always include root filesystem */
     if (strcmp(mount_point, "/") == 0)
@@ -123,7 +123,7 @@ static int is_important_filesystem(const char *mount_point, const char *fstype)
  *
  * And ultimately, the function populates the static filesystems array.
  */
-void collect_storage_info(void)
+void collect_storage_info(int include_pods)
 {
     static const double bytes_to_gb = 1.0 / (1024.0 * 1024.0 * 1024.0);
 
@@ -163,9 +163,9 @@ void collect_storage_info(void)
     filesystem_count = 0;
 
     struct mntent *entry;
-    while ((entry = getmntent(fp)) && filesystem_count < MAX_FILESYSTEMS)
+    while ((include_pods || filesystem_count < MAX_FILESYSTEMS) && (entry = getmntent(fp)))
     {
-        if (!is_important_filesystem(entry->mnt_dir, entry->mnt_type))
+        if (!is_important_filesystem(entry->mnt_dir, entry->mnt_type, include_pods))
         {
             continue;
         }
@@ -180,8 +180,13 @@ void collect_storage_info(void)
         if (buf.f_blocks == 0)
             continue;
 
+        if (filesystem_count == MAX_FILESYSTEMS) {
+            storage_info();
+            filesystem_count = 0;
+        }
         filesystem_info_t *fs = &filesystems[filesystem_count];
 
+        fs->mount_point[sizeof(fs->mount_point) - 1] = 0;
         strncpy(fs->mount_point, entry->mnt_dir, sizeof(fs->mount_point) - 1);
 
         double total_bytes = (double)(buf.f_blocks * buf.f_frsize);

@@ -1,11 +1,11 @@
 CC = cl
 CFLAGS = /nologo /O2 /I include /DNDEBUG /diagnostics:caret
-SRC = src\sys\cpu.c src\sys\gpu.c src\sys\memory.c src\sys\storage.c src\sys\system.c src\sys\utils.c src\main.c
+SRC = src\sys\cpu.c src\sys\gpu.c src\sys\memory.c src\sys\storage.c src\sys\system.c src\sys\utils.c src\sys\options.c src\sys\snapshot.c src\main.c
 OUT = fetchit.exe
 
 all: $(OUT) clean-obj
 
-$(OUT): $(SRC) include/version.h include/types.h
+$(OUT): $(SRC) include/version.h include/types.h include/options.h include/snapshot.h include/storage.h
 	$(CC) $(CFLAGS) /Fe$(OUT) $(SRC)
 
 clean:

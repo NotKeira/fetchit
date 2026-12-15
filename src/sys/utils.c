@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "utils.h"
+#include "snapshot.h"
 #include "colour.h"
 
 #ifdef _WIN32
@@ -45,7 +46,7 @@ void prepare() {
 
 void print_title(const char *title)
 {
-    printf("\n%s%s%s\n", CYAN, title, RESET);
+    fprintf(report_stream(), "\n%s%s%s\n", CYAN, title, RESET);
 }
 
 /**
@@ -85,7 +86,7 @@ void format_string(const char *key, const char *value, const char *colour)
     size_t width = strlen(BOLD) + strlen(colour) + strlen(key) + 2 * strlen(RESET);
     int padding = width < 35 ? (int)(35 - width) : 0;
 
-    printf("%s%s%s%s%s%*s %s\n", BOLD, colour, key, RESET, RESET, padding, "", value);
+    fprintf(report_stream(), "%s%s%s%s%s%*s %s\n", BOLD, colour, key, RESET, RESET, padding, "", value);
 }
 
 /**

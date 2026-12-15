@@ -14,7 +14,7 @@ DESTDIR =
 
 all: $(OUT)
 
-$(OUT): $(SRC) include/version.h include/types.h
+$(OUT): $(SRC) $(wildcard include/*.h)
 	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
 	strip $(OUT)
 
