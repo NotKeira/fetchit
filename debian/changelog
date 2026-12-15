@@ -1,6 +1,10 @@
-fetchit (1.3.3) UNRELEASED; urgency=medium
+fetchit (1.4.0) UNRELEASED; urgency=medium
 
+  * Add configuration editing, inspection and a version command.
+  * Add CLI options for help, saved reports, configuration and compact or detailed pod mount output.
+  * Show the version in the banner and distinguish CPU cores from threads.
   * Update the maintainer contact and direct bug reports to GitHub Issues.
+  * Skip kubelet pod mounts and improve storage labels and units.
 
  -- Keira Hopkins <keira@keirahopkins.co.uk>  Tue, 15 Dec 2026 12:15:41 +0000
 

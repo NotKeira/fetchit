@@ -2,9 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- Edit, read and check the configuration from the terminal. Print the build version or locate a saved report.
+- Added help, saved reports, configurable sections and a Linux pod mount summary and optional per-mount details.
+- Show the build version in the FetchIt banner.
+
 ### Changed
 
 - Updated the Debian maintainer contact and moved bug reports to GitHub Issues.
+
+### Fixed
+
+- Report CPU cores and threads separately.
+- Exclude kubelet pod mounts from Linux storage output.
+- Keep longer storage labels intact and show volumes below 1 GiB in MiB.
 
 ## [1.3.2] - 2026-12-15
 
