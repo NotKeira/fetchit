@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the Debian maintainer contact and moved bug reports to GitHub Issues.
+
 ## [1.3.2] - 2026-12-15
 
 ### Changed

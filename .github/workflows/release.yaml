@@ -83,7 +83,7 @@ jobs:
           Package: fetchit
           Version: ${VERSION}
           Architecture: ${ARCH_DEB}
-          Maintainer: Keira Hopkins <open-source@keirahopkins.co.uk>
+          Maintainer: Keira Hopkins <keira@keirahopkins.co.uk>
           Description: Lightweight system information fetching tool
           EOF
 

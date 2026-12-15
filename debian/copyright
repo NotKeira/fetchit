@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: fetchit
-Upstream-Contact: Keira Hopkins <open-source@keirahopkins.co.uk>
+Upstream-Contact: Keira Hopkins <keira@keirahopkins.co.uk>
 Source: https://github.com/NotKeira/fetchit
 
 Files: *
