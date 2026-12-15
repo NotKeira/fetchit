@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
 ### Added
 
 - Edit, read and check the configuration from the terminal. Print the build version or locate a saved report.
