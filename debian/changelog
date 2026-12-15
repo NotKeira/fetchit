@@ -2,7 +2,7 @@ fetchit (1.3.3) UNRELEASED; urgency=medium
 
   * Update the maintainer contact and direct bug reports to GitHub Issues.
 
- -- Keira Hopkins <keira@keirahopkins.co.uk>  Tue, 15 Dec 2026 14:15:41 +0200
+ -- Keira Hopkins <keira@keirahopkins.co.uk>  Tue, 15 Dec 2026 12:15:41 +0000
 
 fetchit (1.3.2) unstable; urgency=medium
 
@@ -10,7 +10,7 @@ fetchit (1.3.2) unstable; urgency=medium
   * Avoid repeat GPU probes on Linux.
   * Reduce CPU detection time on Linux.
 
- -- Keira Hopkins <open-source@keirahopkins.co.uk>  Tue, 15 Dec 2026 08:15:00 +0200
+ -- Keira Hopkins <open-source@keirahopkins.co.uk>  Tue, 15 Dec 2026 06:15:00 +0000
 
 fetchit (1.3.1) unstable; urgency=medium
 
