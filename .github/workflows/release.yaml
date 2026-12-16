@@ -60,10 +60,12 @@ jobs:
       - name: Install cross-compiler (arm64 only)
         if: matrix.arch == 'arm64'
         run: |
-          apt-get install -y gcc-aarch64-linux-gnu
+          apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross
       - name: Set cross-compiler (arm64 only)
         if: matrix.arch == 'arm64'
-        run: echo "CC=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
+        run: |
+          echo "CC=aarch64-linux-gnu-gcc" >> "$GITHUB_ENV"
+          echo "STRIP=aarch64-linux-gnu-strip" >> "$GITHUB_ENV"
       - name: Build binary
         run: make
       - name: Get version from tag
@@ -100,6 +102,26 @@ jobs:
 
           dpkg-deb --build dist/staging/fetchit-${VERSION}-1_${ARCH_DEB} dist/fetchit_${VERSION}-1_${ARCH_DEB}.deb
           rm -rf dist/staging
+      - name: Verify packaged ARM64 executables
+        if: matrix.arch == 'arm64'
+        env:
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+          DISTRO: ${{ matrix.os }}
+          LC_ALL: C
+        run: |
+          set -eu
+          check_dir=$(mktemp -d)
+          trap 'rm -rf "$check_dir"' EXIT
+          tar -xzf "dist/fetchit-${VERSION}-${DISTRO}-arm64.tar.gz" -C "$check_dir" fetchit
+          dpkg-deb -x "dist/fetchit_${VERSION}-1_arm64.deb" "$check_dir/deb"
+          for binary in "$check_dir/fetchit" "$check_dir/deb/usr/bin/fetchit"; do
+            test -x "$binary"
+            readelf -h "$binary" > "$check_dir/header"
+            if ! grep -Eq '^  Machine:[[:space:]]+AArch64[[:space:]]*$' "$check_dir/header"; then
+              echo "Expected an AArch64 executable in $binary" >&2
+              exit 1
+            fi
+          done
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:

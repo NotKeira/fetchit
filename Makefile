@@ -1,5 +1,5 @@
-CC = gcc
-CFLAGS = -Iinclude -Wall -Wextra -O3 -march=native -flto -DNDEBUG
+STRIP ?= strip
+CFLAGS = -Iinclude -Wall -Wextra -O3 -flto -DNDEBUG
 SRC = $(wildcard src/sys/*.c) src/main.c
 OUT = fetchit
 
@@ -16,7 +16,7 @@ all: $(OUT)
 
 $(OUT): $(SRC) $(wildcard include/*.h)
 	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
-	strip $(OUT)
+	$(STRIP) $(OUT)
 
 clean:
 	rm -f $(OUT)
