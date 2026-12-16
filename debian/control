@@ -1,5 +1,6 @@
 Source: fetchit
 Section: utils
+Priority: optional
 Maintainer: Keira Hopkins <keira@keirahopkins.co.uk>
 Build-Depends: debhelper-compat (= 13)
 Rules-Requires-Root: no
