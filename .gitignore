@@ -6,3 +6,10 @@ fetchit-*
 *.obj
 dist/
 build/
+
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/fetchit/
+/debian/*.substvars
+/debian/files
+/temp/
