@@ -1,44 +1,72 @@
 name: Test
 on:
   push:
-    tags-ignore: ['**']
-    paths:
-      - 'src/**/*.c'
-      - 'include/*.h'
-  workflow_dispatch: null
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test-linux:
-    name: Test on Linux (${{ matrix.os }})
-    runs-on: ubuntu-latest
+    name: Test ${{ matrix.image }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
+      fail-fast: false
       matrix:
+        image: ['debian:11', 'debian:12', 'debian:13', 'ubuntu:20.04', 'ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'fedora:44']
+        arch: [amd64]
         include:
-          - os: debian-11
-            container: debian:11
-          - os: debian-12
-            container: debian:12
-          - os: debian-13
-            container: debian:trixie
-          - os: ubuntu-20.04
-            container: ubuntu:20.04
-          - os: ubuntu-22.04
-            container: ubuntu:22.04
-          - os: ubuntu-24.04
-            container: ubuntu:24.04
-    container:
-      image: ${{ matrix.container }}
+          - image: debian:13
+            arch: arm64
+          - image: ubuntu:24.04
+            arch: arm64
+    container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v6
-      - name: Install dependencies
+      - name: Use a fixed Debian 11 package snapshot
+        if: matrix.image == 'debian:11'
+        run: |
+          cat > /etc/apt/fetchit-bullseye.list <<'EOF'
+          deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260831T000000Z/ bullseye main
+          deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260831T000000Z/ bullseye-security main
+          EOF
+          cat > /etc/apt/apt.conf.d/99fetchit-bullseye <<'EOF'
+          Dir::Etc::sourcelist "/etc/apt/fetchit-bullseye.list";
+          Dir::Etc::sourceparts "-";
+          EOF
+      - name: Install Debian or Ubuntu build tools
+        if: "!startsWith(matrix.image, 'fedora:')"
         run: |
           apt-get update
-          apt-get install -y gcc make git
-      - name: Build
-        run: make
-      - name: Run
-        run: ./fetchit
+          apt-get install -y --no-install-recommends gcc make libc6-dev binutils
+      - name: Install Fedora build tools
+        if: startsWith(matrix.image, 'fedora:')
+        run: dnf install -y gcc make glibc-devel binutils
+      - name: Build and test
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          make
+          case "$TARGET_ARCH" in
+            arm64) machine=AArch64 ;;
+            amd64) machine='Advanced Micro Devices X86-64' ;;
+            *) exit 1 ;;
+          esac
+          LC_ALL=C readelf -h fetchit | grep -E "^  Machine:[[:space:]]+$machine$"
+          export PATH="$PWD:$PATH"
+          bash debian/tests/basic-functionality
+          bash debian/tests/performance-check
+      - name: Check RPM package detection
+        if: startsWith(matrix.image, 'fedora:')
+        run: |
+          count=$(rpm -qa | wc -l)
+          test "$count" -gt 0
+          ./fetchit | grep -E "Packages.*[[:space:]]+$count$"
   test-windows:
-    name: Test on Windows
+    name: Test on Windows (${{ matrix.arch }})
     runs-on: windows-latest
     strategy:
       matrix:
@@ -49,6 +77,7 @@ jobs:
         with:
           arch: ${{ matrix.arch }}
       - name: Build
+        shell: cmd
         run: nmake /nologo /f Makefile.vc
       - name: Run
         run: .\fetchit.exe
