@@ -6,6 +6,10 @@
 
 - Run Linux smoke tests on native ARM64 and add Ubuntu 26.04 and Fedora 44 to the test matrix.
 
+### Fixed
+
+- Count installed Debian packages through dpkg-query, including packages on hold.
+
 ## [1.4.2] - 2026-12-16
 
 ### Fixed

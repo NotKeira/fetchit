@@ -84,38 +84,21 @@ static int count_packages_fast(void) {
     if (access("/run/ostree-booted", F_OK) == 0)
         return count_rpm_packages();
 
-    FILE *fp = fopen("/var/lib/dpkg/status", "r");
-    if (!fp)
+    if (access("/usr/bin/dpkg-query", X_OK) != 0)
         return access("/usr/bin/rpm", X_OK) == 0 ? count_rpm_packages() : -1;
 
-    char line[256];
-    int in_package = 0;
-    int is_installed = 0;
+    FILE *query = popen("/usr/bin/dpkg-query -W -f='${db:Status-Status}\\n'", "r");
+    if (!query)
+        return -1;
 
-    while (fgets(line, sizeof(line), fp))
-    {
-        if (strncmp(line, "Package:", 8) == 0)
-        {
-            in_package = 1;
-            is_installed = 0;
-        }
-        else if (in_package && strncmp(line, "Status:", 7) == 0)
-        {
-            if (strstr(line, "install ok installed"))
-            {
-                is_installed = 1;
-            }
-        }
-        else if (in_package && line[0] == '\n')
-        {
-            /* End of package block */
-            if (is_installed)
-                count++;
-            in_package = 0;
-        }
+    char status[32];
+    while (fgets(status, sizeof(status), query)) {
+        if (strcmp(status, "installed\n") == 0)
+            count++;
     }
-
-    fclose(fp);
+    int failed = ferror(query);
+    if (pclose(query) != 0 || failed)
+        return -1;
 #endif
 
     return count;
