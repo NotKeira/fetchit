@@ -1,36 +1,23 @@
-# Fetchit
+# FetchIt
 
-A command-line system information fetching tool.
+FetchIt displays system and hardware information in the terminal.
 
-## Supported Operating Systems
-Support for amd64 (x86_64), (untested for arm)
+## Release builds
 
-- Windows
-- Debian 11 (Bullseye)
-- Debian 12 (Bookworm)
-- Debian 13 (Trixie)
-- Ubuntu 20.04 LTS (Focal)
-- Ubuntu 22.04 LTS (Jammy)
-- Ubuntu 24.04 LTS (Noble)
-- Ubuntu 25.04 (Oracular) !1
-
-
-!1 - When released 
-
-## Overview
-
-Fetchit is a lightweight system information tool written in C that displays system details in a clean, customizable format.
+| System | Architecture |
+| --- | --- |
+| Debian 11, 12 and 13 | amd64 |
+| Ubuntu 20.04 LTS and 22.04 LTS | amd64 |
+| Ubuntu 24.04 LTS | amd64, arm64 |
+| Windows | x64, x86 |
 
 ## Installation
 
-### Install with Debian
+Download the package for your architecture from [GitHub Releases](https://github.com/NotKeira/fetchit/releases).
+On Debian or Ubuntu, install the downloaded file from its directory. For example, for 1.4.2:
 
 ```bash
-# Without wheel
-apt install fetchit
-
-# With wheel
-sudo apt install fetchit
+sudo apt install "./fetchit_1.4.2-1_$(dpkg --print-architecture).deb"
 ```
 
 ## Building from source
@@ -39,12 +26,12 @@ sudo apt install fetchit
 
 #### Windows
 
-Microsoft Visual C++ (MSVC)
+Use a Visual Studio Developer Command Prompt with the MSVC C++ build tools.
 
 #### Linux
 
 - GCC compiler
-- Make
+- Make and binutils
 
 ### Build
 
@@ -123,9 +110,9 @@ pods=true
 
 ## Contributing
 
-1. Fork the repository (`git clone https://github.com/NotKeira/fetchit.git`)
+1. Fork the repository on GitHub and clone your fork.
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+3. Commit your changes (`git commit -m 'feat(cli): add a report option'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
