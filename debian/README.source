@@ -1,0 +1,10 @@
+The upstream v1.4.2 tag contains a Debian staging tree with a compiled
+executable and a temporary copy of the man page. To reproduce the source
+tarball from the upstream Git repository:
+
+    git verify-tag v1.4.2
+    git archive --prefix=fetchit-1.4.2/ v1.4.2 -- . ':!debian' ':!temp' |
+        xz -T1 -6 > ../fetchit_1.4.2.orig.tar.xz
+
+Extract the tarball and copy the current debian/ directory into the
+extracted tree before building. This keeps the upstream files at v1.4.2.

@@ -1,17 +1,18 @@
 Source: fetchit
 Section: utils
-Priority: optional
 Maintainer: Keira Hopkins <keira@keirahopkins.co.uk>
-Build-Depends: debhelper (>= 11)
-Standards-Version: 4.6.2
+Build-Depends: debhelper-compat (= 13)
+Rules-Requires-Root: no
+Standards-Version: 4.7.4
 Homepage: https://github.com/NotKeira/fetchit
-Vcs-Git: https://github.com/NotKeira/fetchit.git
-Vcs-Browser: https://github.com/NotKeira/fetchit
+Vcs-Git: https://salsa.debian.org/NotKeira/fetchit.git
+Vcs-Browser: https://salsa.debian.org/NotKeira/fetchit
 
 Package: fetchit
-Architecture: any
+Architecture: linux-any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: System information display tool
- A fast and lightweight command-line system information tool written in C.
- Displays essential system details including hardware specifications,
- operating system information, and performance metrics.
+Description: lightweight command-line system information tool
+ FetchIt displays the operating system, kernel, CPU, memory, package count
+ and mounted storage in a terminal. Reports can be customised and saved for
+ later use. On Kubernetes hosts, pod mounts can be summarised or listed
+ individually.

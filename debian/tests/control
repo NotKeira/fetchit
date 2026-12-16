@@ -1,7 +1,3 @@
-Tests: basic-functionality
-Depends: fetchit
-Restrictions: allow-stderr
-
-Tests: performance-check  
-Depends: fetchit, time
+Tests: basic-functionality, performance-check
+Depends: @
 Restrictions: allow-stderr

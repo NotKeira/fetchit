@@ -1,0 +1,5 @@
+Version: 5
+
+Mode: git
+Source: https://github.com/NotKeira/fetchit.git
+Matching-Pattern: refs/tags/v(\d+\.\d+\.\d+)
