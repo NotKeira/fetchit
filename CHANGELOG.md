@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-16
+
+### Fixed
+
+- Build the Ubuntu ARM64 tarball and Debian package with the AArch64 toolchain and verify both packaged executables before upload.
+- Build Linux release binaries without tuning them to the build host.
+
 ## [1.4.1] - 2026-12-15
 
 ### Fixed

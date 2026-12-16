@@ -1,6 +1,6 @@
 #ifndef FETCHIT_VERSION_H
 #define FETCHIT_VERSION_H
 
-#define FETCHIT_VERSION "1.4.1"
+#define FETCHIT_VERSION "1.4.2"
 
 #endif

@@ -1,3 +1,10 @@
+fetchit (1.4.2) unstable; urgency=medium
+
+  * Use the target compiler and strip tool for ARM64 builds.
+  * Check both ARM64 packages before upload and remove host-native tuning.
+
+ -- Keira Hopkins <keira@keirahopkins.co.uk>  Wed, 16 Dec 2026 11:25:41 +0000
+
 fetchit (1.4.1) unstable; urgency=medium
 
   * Count installed packages on rpm-ostree systems (GitHub #2).
